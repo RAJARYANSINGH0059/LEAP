@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEAP prototype: bridge plans for learners who change schools</title>
+<style>
+:root{--bg:#f6f4ee;--fg:#1b1f2a;--mut:#5c6370;--card:#fff;--line:#d9d3c4;--acc:#0f6e6e;--accfg:#fff;--bad:#b3261e;--ok:#0a7a3d;--warn:#8a5a00;--ban:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--fg:#ececef;--mut:#a3a9b5;--card:#1b2130;--line:#2f3748;--acc:#5fd0d0;--accfg:#0b1a1a;--bad:#ff8a80;--ok:#5fd38d;--warn:#f0b955;--ban:#b3261e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+header,main,footer{max-width:1100px;margin:0 auto;padding:0 18px}
+h1{font-size:26px;margin:18px 0 2px}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:12px 0 6px}
+.sub{color:var(--mut);margin:0 0 12px}
+.banner{background:var(--ban);color:#fff;padding:10px 14px;border-radius:8px;font-weight:700;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 260px}
+label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea{min-height:92px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--accfg);padding:7px 14px;margin:4px 6px 4px 0}
+button.ghost{background:transparent;color:var(--acc)}button.sm{padding:3px 10px;font-size:14px}
+button[aria-pressed=true]{outline:3px solid var(--fg);outline-offset:1px}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+.chip{display:inline-block;color:#fff;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.DEMONSTRATED{background:#0a7a3d}.SUPPORT_NEEDED{background:#b3261e}.NEEDS_TEACHER_REVIEW{background:#8a5a00}.REPORTED_UNVERIFIED{background:#4a5568}.NOT_ASSESSED{background:#4a5568}
+.note{background:rgba(15,110,110,.10);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:8px 0}
+.err{color:var(--bad);font-weight:600}.ok{color:var(--ok)}.mut{color:var(--mut)}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.item.dec-approved{border-left:6px solid var(--ok)}.item.dec-edit{border-left:6px solid var(--warn)}.item.dec-rejected{border-left:6px solid var(--bad)}
+.hi{font-size:17px}
+details summary{cursor:pointer;font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.principle{border:1px solid var(--line);border-radius:10px;padding:10px}
+#handoff{background:#fff;color:#1b1f2a;border:1px solid var(--line);border-radius:10px;padding:18px}
+#handoff .chip{color:#fff}
+.sig{margin-top:22px;border-top:1px solid #888;padding-top:6px;color:#444}
+@media print{body{background:#fff}.noprint{display:none!important}#handoff{border:0;padding:0}header,footer{display:none}}
+</style>
+</head>
+<body>
+<header class="noprint">
+<h1>LEAP prototype</h1>
+<p class="sub">Learner Entry &amp; Academic continuity Pathway: a first-week decision-support tool for the teacher who receives a child mid-year.</p>
+<div class="banner">DESIGN PROTOTYPE · SYNTHETIC DATA ONLY · Not a real child · AI-drafted text shown here is SAMPLE text, unreviewed</div>
+<noscript><p class="err">This prototype needs JavaScript. It works offline and sends nothing anywhere.</p></noscript>
+</header>
+<main>
+<section class="card noprint" aria-labelledby="guide-h">
+<h2 id="guide-h">Try it in 60 seconds</h2>
+<ol>
+<li>Pick <b>SYN-01</b> below (a synthetic learner). Look at the evidence map: a report card that says “covered” is <i>not</i> treated as mastery.</li>
+<li>In the table, set F5’s diagnostic to <b>ambiguous</b>. Watch it go to <b>teacher review</b>. It is never marked wrong.</li>
+<li>Set F3’s diagnostic to <b>correct</b>. The plan changes and cites the evidence.</li>
+<li>In the plan, approve, edit or reject each item. Rate the sample Hindi drafts. Check the handoff and the evidence map export.</li>
+</ol>
+<button id="guide-load">Load SYN-01 and start</button>
+</section>
+
+<section class="card noprint" aria-labelledby="setup-h">
+<h2 id="setup-h">1. Learner and transition</h2>
+<div class="row">
+<div><label for="learner-sel">Synthetic learner</label>
+<select id="learner-sel"><option value="SYN-01">SYN-01: partial evidence</option><option value="SYN-02">SYN-02: no evidence</option><option value="SYN-03">SYN-03: all prerequisites shown</option><option value="BLANK">Blank (enter your own)</option></select></div>
+<div><label for="learner-code">Anonymous learner code (no names, phone numbers or emails)</label><input id="learner-code" type="text" value="SYN-01" maxlength="32" autocomplete="off" aria-describedby="code-msg"><p id="code-msg" class="err" role="alert" aria-live="polite"></p></div>
+<div><label for="targets">Concepts in the destination unit (comma-separated ids)</label><input id="targets" type="text" value="F6,F7"></div>
+<div><label for="maxdays">Plan length (days, 1 to 30)</label><input id="maxdays" type="number" min="1" max="30" value="10"></div>
+</div>
+<details><summary>Functional mode: edit the curriculum map and diagnostic bank</summary>
+<p class="mut">The sample map is SYNTHETIC. On-site, replace it with a teacher-checked map for one real transition. Columns: <code>concept_id,name,grade,prereqs</code> (prereqs separated by |).</p>
+<div class="row"><div><label for="curr">Curriculum map (CSV)</label><textarea id="curr" spellcheck="false"></textarea></div>
+<div><label for="bank">Diagnostic bank (CSV: <code>task_id,concept_id,prompt</code>)</label><textarea id="bank" spellcheck="false"></textarea></div></div>
+<button id="apply-setup" class="ghost">Apply map and bank</button>
+</details>
+<p id="setup-msg" class="err" role="alert" aria-live="polite"></p>
+</section>
+
+<section class="card noprint" aria-labelledby="ev-h">
+<h2 id="ev-h">2. Evidence and status</h2>
+<p class="sub">Rules decide mastery from recorded evidence. No AI model sets a status. “Teacher verified” matters only for work samples.</p>
+<div class="wrap"><table id="ev-table"><thead><tr><th>Concept</th><th>Report card says covered</th><th>Diagnostic result</th><th>Work sample</th><th>Verified by teacher</th><th>Status</th><th>Evidence</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card noprint" aria-labelledby="plan-h">
+<h2 id="plan-h">3. Bridge plan (teacher approval required)</h2>
+<div class="note"><b>Decision support only.</b> This plan does not decide grade placement, promotion or eligibility.</div>
+<div id="plan-join"></div><div id="plan-items"></div>
+</section>
+
+<section class="card noprint" aria-labelledby="lang-h">
+<h2 id="lang-h">4. Language check on drafted activities</h2>
+<p class="sub">AI drafts activities in Hindi or the home language. A native speaker rates each draft before use. The drafts below are SAMPLE text. On-site, paste real AI drafts.</p>
+<div id="lang-summary" class="note"></div>
+<p class="mut">For a real measurement use two blind raters with the Equity Gate kit. Ratings made here are one person’s quick check.</p>
+</section>
+
+<section class="card noprint" aria-labelledby="out-h">
+<h2 id="out-h">5. Handoff, export and indicators</h2>
+<div class="row"><div><button id="print-btn">Print or save handoff as PDF</button><button id="dl-map" class="ghost">Download evidence map (JSON)</button><button id="copy-map" class="ghost">Copy JSON</button><p id="out-msg" class="mut" role="status" aria-live="polite"></p></div>
+<div><label for="min-with">Minutes you spent with the tool (this learner)</label><input id="min-with" type="number" min="0" step="1">
+<label for="min-without">Minutes it would have taken without it (your estimate)</label><input id="min-without" type="number" min="0" step="1"></div></div>
+<h3>Pilot indicators (this learner, this session)</h3><div id="indicators" class="note"></div>
+<details><summary>Evidence-map preview (open format v1.0, anonymous)</summary><pre id="map-json" style="overflow:auto;max-height:260px"></pre><p id="map-check" class="mut"></p></details>
+</section>
+
+<section class="card noprint" aria-labelledby="rai-h">
+<h2 id="rai-h">Responsible AI by design (design intent, not an audit)</h2>
+<div class="grid3">
+<div class="principle"><b>Fairness</b><br>Native speakers rate AI text; gaps are reported.</div>
+<div class="principle"><b>Reliability and safety</b><br>Rules set status. Unclear answers go to the teacher.</div>
+<div class="principle"><b>Privacy and security</b><br>Anonymous codes. Nothing leaves this page.</div>
+<div class="principle"><b>Inclusiveness</b><br>Works offline and on paper. Hindi or the home language.</div>
+<div class="principle"><b>Transparency</b><br>Every status cites its evidence.</div>
+<div class="principle"><b>Accountability</b><br>The teacher approves every item.</div>
+</div>
+</section>
+
+<section aria-labelledby="ho-h"><h2 id="ho-h" class="noprint">Handoff preview (this is what prints)</h2><div id="handoff"></div></section>
+</main>
+<footer class="noprint"><p class="mut">Limits: the sample curriculum and tasks are invented for illustration. The diagnostic flags, it does not prove mastery. No learning gains are claimed. Language-check numbers from one quick rater are a pilot only. Children’s data provisions of India’s DPDP Rules are due 13 May 2027; this prototype stores nothing and sends nothing.</p></footer>
+
+<script>
+(function(){
+'use strict';
+/* ---------- engine (port of packs/leap/leap_engine.py; parity-checked) ---------- */
+var S={DEM:'DEMONSTRATED',SUP:'SUPPORT_NEEDED',REV:'NEEDS_TEACHER_REVIEW',REP:'REPORTED_UNVERIFIED',NA:'NOT_ASSESSED'};
+var MEANING={DEMONSTRATED:'Evidence shows the learner can do this.',SUPPORT_NEEDED:'Diagnostic suggests a possible gap. Teacher to confirm.',NEEDS_TEACHER_REVIEW:'Evidence is unclear or conflicting. Teacher must review.',REPORTED_UNVERIFIED:'A record says it was covered, but mastery is not shown.',NOT_ASSESSED:'No evidence yet.'};
+function parseCSV(text){var rows=[],row=[],cur='',q=false,i,c;text=String(text||'').replace(/^\uFEFF/,'');
+ for(i=0;i<text.length;i++){c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"')q=true;else if(c===','){row.push(cur);cur='';}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(function(x){return x.trim()!==''}))rows.push(row);row=[];}
+  else cur+=c;}
+ row.push(cur);if(row.some(function(x){return x.trim()!==''}))rows.push(row);
+ if(!rows.length)return[];var h=rows[0].map(function(x){return x.trim()});
+ return rows.slice(1).map(function(r){var o={};h.forEach(function(k,j){o[k]=(r[j]||'').trim()});return o;});}
+function topoOrder(g){var state={},order=[];
+ function visit(n,trail){if(state[n]===2)return;if(state[n]===1)throw new Error('cycle in prerequisites: '+trail.concat([n]).join(' -> '));
+  state[n]=1;g[n].prereqs.slice().sort().forEach(function(p){visit(p,trail.concat([n]))});state[n]=2;order.push(n);}
+ Object.keys(g).sort().forEach(function(n){visit(n,[])});return order;}
+function loadGraph(rows){var g={};rows.forEach(function(r){var id=(r.concept_id||'').trim();if(!id)return;
+  if(g[id])throw new Error('duplicate concept '+id);
+  g[id]={name:r.name||id,grade:r.grade||'',prereqs:(r.prereqs||'').split('|').map(function(s){return s.trim()}).filter(Boolean)};});
+ if(!Object.keys(g).length)throw new Error('the curriculum map is empty');
+ Object.keys(g).forEach(function(id){g[id].prereqs.forEach(function(p){if(!g[p])throw new Error(id+': unknown prerequisite '+p)})});
+ topoOrder(g);return g;}
+function closure(g,targets){var seen={},stack=targets.slice(),n;
+ while(stack.length){n=stack.pop();if(!g[n])throw new Error('unknown target concept '+n);
+  g[n].prereqs.forEach(function(p){if(!seen[p]){seen[p]=true;stack.push(p);}});}
+ return Object.keys(seen).filter(function(k){return targets.indexOf(k)<0});}
+function conceptStatus(rows){
+ if(!rows.length)return{status:S.NA,evidence:[]};
+ var decisive=rows.filter(function(e){var direct=e.source==='diagnostic'||(e.source==='work_sample'&&String(e.teacher_verified)==='1');
+  return direct&&['correct','incorrect','partial','ambiguous'].indexOf(e.result)>=0;});
+ var has=function(x){return decisive.some(function(e){return e.result===x})};
+ var rowsOf=function(f){return decisive.filter(f).map(function(e){return e.row})};
+ if(has('partial')||has('ambiguous'))return{status:S.REV,evidence:rowsOf(function(){return true})};
+ if(has('correct')&&has('incorrect'))return{status:S.REV,evidence:rowsOf(function(){return true})};
+ if(has('incorrect'))return{status:S.SUP,evidence:rowsOf(function(e){return e.result==='incorrect'})};
+ if(has('correct'))return{status:S.DEM,evidence:rowsOf(function(e){return e.result==='correct'})};
+ if(rows.some(function(e){return e.result==='covered'}))return{status:S.REP,evidence:rows.filter(function(e){return e.result==='covered'}).map(function(e){return e.row})};
+ return{status:S.NA,evidence:rows.map(function(e){return e.row})};}
+function statusesFor(g,evBy){var st={};Object.keys(g).forEach(function(id){var r=conceptStatus(evBy[id]||[]);st[id]={status:r.status,evidence:r.evidence,meaning:MEANING[r.status]};});return st;}
+function buildPlan(g,bank,evBy,targets,maxDays){
+ if(!(maxDays>=1&&maxDays<=30))throw new Error('plan length must be between 1 and 30 days');
+ var st=statusesFor(g,evBy),ord={},ordList=topoOrder(g);ordList.forEach(function(n,i){ord[n]=i});
+ var pre=closure(g,targets).sort(function(a,b){return ord[a]-ord[b]});
+ var tasks={};bank.forEach(function(t){var c=(t.concept_id||'').trim();if(!c)return;(tasks[c]=tasks[c]||[]).push((t.task_id||'').trim())});
+ var items=[];
+ pre.forEach(function(cid){var s=st[cid].status;if(s===S.DEM)return;var prio,action;
+  if(s===S.SUP){prio=1;action='Re-teach and practise, then re-check with a short task. Confirm the gap first.';}
+  else if(s===S.REV){prio=1;action='Teacher reviews the evidence and decides. The system has NOT marked this right or wrong.';}
+  else if(s===S.REP){prio=2;action='Run a short diagnostic: the record says covered, but mastery is unverified.';}
+  else{prio=2;action='Run a short diagnostic: nothing is known yet.';}
+  var ts=tasks[cid]||[];if(prio===2&&!ts.length)action+=' CONTENT GAP: no diagnostic task exists for this concept in the bank.';
+  items.push({concept_id:cid,concept:g[cid].name,status:s,priority:prio,action:action,diagnostic_tasks:ts,evidence_rows:st[cid].evidence,_o:ord[cid]});});
+ items.sort(function(a,b){return a.priority-b.priority||a._o-b._o});
+ items.forEach(function(it){delete it._o});
+ var scheduled=items.slice(0,maxDays),deferred=items.slice(maxDays);scheduled.forEach(function(it,i){it.day=i+1});
+ var ready=[],blocked=[];
+ targets.slice().sort(function(a,b){return ord[a]-ord[b]}).forEach(function(t){
+  var needed=closure(g,[t]).filter(function(n){return targets.indexOf(n)<0}).sort(function(a,b){return ord[a]-ord[b]});
+  var missing=needed.filter(function(n){return st[n].status!==S.DEM});
+  (missing.length?blocked:ready).push({concept_id:t,concept:g[t].name,blocked_by:missing});});
+ var prStat={};pre.forEach(function(c){prStat[c]=st[c]});
+ return{requires_teacher_approval:true,targets:targets,can_join_now:ready,not_yet_ready:blocked,bridge_plan:scheduled,deferred:deferred,statuses:prStat,allStatuses:st};}
+function wilson(k,n){if(!n)return[NaN,NaN];var z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,c-h),Math.min(1,c+h)];}
+var FORBIDDEN=['name','phone','email','address','dob','birthdate','aadhaar','parent','mobile'];
+function codeProblem(code){if(!/^[A-Za-z0-9_-]{1,32}$/.test(code))return'use 1 to 32 letters, digits, _ or -';
+ if(/\d{8,}/.test(code)||code.indexOf('@')>=0)return'that looks like a phone number or email: use an anonymous code';return'';}
+function exportMap(g,evBy,code,targets,statuses){var topo=topoOrder(g);
+ var map={format:'leap-evidence-map',version:'1.0',synthetic:/^SYN/i.test(code),learner_code:code,curriculum:{label:'',targets:targets},
+  concepts:topo.map(function(id){var rows=evBy[id]||[],srcs={};rows.forEach(function(r){srcs[r.source]=1});
+   return{concept_id:id,status:statuses[id].status,evidence_rows:statuses[id].evidence,source_kinds:Object.keys(srcs).sort()};}),
+  requires_teacher_approval:true,disclaimer:'Decision support only. Not a record of grade placement, promotion or eligibility.'};
+ return map;}
+function validateMap(m){var bad=[];if(m.format!=='leap-evidence-map')bad.push('format');
+ var cp=codeProblem(m.learner_code||'');if(cp)bad.push('learner_code: '+cp);
+ (function walk(o){if(o&&typeof o==='object'){Object.keys(o).forEach(function(k){if(FORBIDDEN.indexOf(k.toLowerCase())>=0)bad.push('forbidden key '+k);walk(o[k]);});}})(m);
+ m.concepts.forEach(function(c){if(c.status!==S.NA&&!c.evidence_rows.length)bad.push(c.concept_id+' untraceable');});return bad;}
+window.LEAP_ENGINE={parseCSV:parseCSV,loadGraph:loadGraph,topoOrder:topoOrder,conceptStatus:conceptStatus,buildPlan:buildPlan,closure:closure,wilson:wilson,exportMap:exportMap,validateMap:validateMap,S:S};
+
+/* ---------- sample data (SYNTHETIC) ---------- */
+var CURR='concept_id,name,grade,prereqs\nF1,Sharing equally into groups,3,\nF2,Unit fractions (1/2 and 1/4),4,F1\nF3,Equivalent fractions,5,F2\nF4,Comparing fractions,5,F2\nF5,Adding fractions with the same denominator,5,F2\nF6,Adding fractions with different denominators,6,F3|F5\nF7,Fraction word problems,6,F4|F6';
+var BANK='task_id,concept_id,prompt\nT1,F1,12 sweets are shared equally among 4 children. How many does each get?\nT2,F2,Show one-fourth of a chapati cut into 4 equal parts.\nT3,F3,Is 1/2 equal to 2/4? Show how you know.\nT4,F4,Which is larger: 1/2 or 1/4?\nT5,F5,What is 1/4 + 2/4?';
+var SAMPLE_DRAFTS={
+ F1:'12 मिठाइयाँ 4 बच्चों में बराबर बाँटिए। हर बच्चे को कितनी मिलेंगी? बाँटकर दिखाइए।',
+ F2:'एक रोटी को 4 बराबर भागों में बाँटिए। उसमें से एक भाग दिखाइए। इसे चौथाई कहते हैं।',
+ F3:'एक रोटी को दो बराबर भागों में बाँटिए। फिर हर भाग को दो और बराबर भागों में बाँटिए। देखिए कि 1/2 और 2/4 बराबर क्यों हैं।',
+ F4:'1/2 और 1/4 में कौन बड़ा है? रोटी के आधे भाग और चौथाई भाग को पास-पास रखकर देखिए।',
+ F5:'1/4 + 2/4 कितना होता है? रोटी के चार बराबर भाग बनाइए और तीन भाग गिनकर बताइए।'};
+var PRESETS={
+ 'SYN-01':{F1:{diag:'correct'},F2:{diag:'correct'},F3:{covered:true,diag:'incorrect'},F4:{covered:true},F5:{diag:'ambiguous'}},
+ 'SYN-02':{},
+ 'SYN-03':{F1:{diag:'correct'},F2:{diag:'correct'},F3:{diag:'correct'},F4:{diag:'correct'},F5:{diag:'correct'}},
+ 'BLANK':{}};
+
+/* ---------- app ---------- */
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var st={g:null,bank:[],targets:[],maxDays:10,ev:{},dec:{},note:{},draft:{},rate:{},plan:null,evBy:null};
+
+function setMsg(t){$('setup-msg').textContent=t||''}
+function applySetup(){
+ try{var g=loadGraph(parseCSV($('curr').value));var bank=parseCSV($('bank').value);
+  var targets=$('targets').value.split(',').map(function(s){return s.trim()}).filter(Boolean);
+  if(!targets.length)throw new Error('enter at least one destination concept');
+  targets.forEach(function(t){if(!g[t])throw new Error('unknown destination concept '+t)});
+  var md=parseInt($('maxdays').value,10);if(!(md>=1&&md<=30))throw new Error('plan length must be between 1 and 30 days');
+  st.g=g;st.bank=bank;st.targets=targets;st.maxDays=md;setMsg('');buildEvidenceTable();recompute();return true;}
+ catch(e){setMsg('Cannot apply: '+e.message);return false;}}
+function loadPreset(key){var p=PRESETS[key]||{};st.ev={};Object.keys(st.g||{}).forEach(function(id){var x=p[id]||{};st.ev[id]={covered:!!x.covered,diag:x.diag||'',work:x.work||'',verified:!!x.verified}});
+ st.dec={};st.note={};st.rate={};st.draft={};$('learner-code').value=(key==='BLANK')?'SYN-NEW':key;buildEvidenceTable();recompute();}
+function selectHtml(opts,val,id,label){return '<select data-k="'+id+'" aria-label="'+esc(label)+'">'+opts.map(function(o){return '<option value="'+o+'"'+(o===val?' selected':'')+'>'+(o||'none')+'</option>'}).join('')+'</select>'}
+function buildEvidenceTable(){var tb=document.querySelector('#ev-table tbody');tb.innerHTML='';
+ topoOrder(st.g).forEach(function(id){if(!st.ev[id])st.ev[id]={covered:false,diag:'',work:'',verified:false};var e=st.ev[id],isT=st.targets.indexOf(id)>=0;
+  var tr=document.createElement('tr');tr.dataset.c=id;
+  tr.innerHTML='<td><b>'+esc(id)+'</b> '+esc(st.g[id].name)+(isT?' <span class="mut">(destination)</span>':'')+'</td>'
+   +'<td><input type="checkbox" data-f="covered" aria-label="Report card says '+esc(id)+' covered"'+(e.covered?' checked':'')+'></td>'
+   +'<td>'+selectHtml(['','correct','incorrect','partial','ambiguous'],e.diag,'diag','Diagnostic result for '+id)+'</td>'
+   +'<td>'+selectHtml(['','correct','incorrect','partial','ambiguous'],e.work,'work','Work sample for '+id)+'</td>'
+   +'<td><input type="checkbox" data-f="verified" aria-label="Teacher verified the work sample for '+esc(id)+'"'+(e.verified?' checked':'')+'></td>'
+   +'<td class="st"></td><td class="evc mut"></td>';tb.appendChild(tr);});}
+function collectEvidence(){var by={},n=2;
+ topoOrder(st.g).forEach(function(id){var e=st.ev[id],rows=[];
+  if(e.covered)rows.push({source:'report_card',result:'covered',row:n++});
+  if(e.diag)rows.push({source:'diagnostic',result:e.diag,row:n++});
+  if(e.work)rows.push({source:'work_sample',result:e.work,teacher_verified:e.verified?1:0,row:n++});
+  by[id]=rows;});return by;}
+function recompute(){if(!st.g)return;
+ try{st.evBy=collectEvidence();st.plan=buildPlan(st.g,st.bank,st.evBy,st.targets,st.maxDays);}catch(e){setMsg('Cannot compute plan: '+e.message);return;}
+ refreshStatuses();renderPlan();renderLang();renderHandoff();renderOut();}
+function refreshStatuses(){var all=st.plan.allStatuses;
+ Array.prototype.forEach.call(document.querySelectorAll('#ev-table tbody tr'),function(tr){var id=tr.dataset.c,s=all[id];
+  tr.querySelector('.st').innerHTML='<span class="chip '+s.status+'" title="'+esc(s.meaning)+'">'+s.status+'</span>';
+  tr.querySelector('.evc').textContent=s.evidence.length?('rows '+s.evidence.map(function(r){return 'E'+r}).join(', ')):'none';});}
+function decisionOf(id){return st.dec[id]||'pending'}
+function renderPlan(){var p=st.plan,h='';
+ h+='<h3>Can join the unit now</h3><ul>'+(p.can_join_now.length?p.can_join_now.map(function(r){return'<li>'+esc(r.concept)+'</li>'}).join(''):'<li class="mut">(none yet)</li>')+'</ul>';
+ h+='<h3>Not ready yet</h3><ul>'+(p.not_yet_ready.length?p.not_yet_ready.map(function(r){return'<li>'+esc(r.concept)+': needs '+esc(r.blocked_by.join(', '))+'</li>'}).join(''):'<li class="mut">(none)</li>')+'</ul>';
+ $('plan-join').innerHTML=h;
+ var it=p.bridge_plan.map(function(x){var d=decisionOf(x.concept_id);var dr=(x.concept_id in st.draft)?st.draft[x.concept_id]:(SAMPLE_DRAFTS[x.concept_id]||'');var isSample=!(x.concept_id in st.draft)&&!!SAMPLE_DRAFTS[x.concept_id];
+  var r=st.rate[x.concept_id]||{};
+  return '<div class="item dec-'+d+'" data-c="'+esc(x.concept_id)+'"><div><b>Day '+x.day+': '+esc(x.concept)+'</b> <span class="chip '+x.status+'">'+x.status+'</span></div>'
+   +'<p>'+esc(x.action)+(x.diagnostic_tasks.length?' Tasks: '+esc(x.diagnostic_tasks.join(', '))+'.':'')+'</p>'
+   +'<p class="mut">Evidence: '+(x.evidence_rows.length?x.evidence_rows.map(function(r){return'E'+r}).join(', '):'none yet')+'</p>'
+   +'<div><button class="sm" data-d="approved" aria-pressed="'+(d==='approved')+'">Approve</button><button class="sm ghost" data-d="edit" aria-pressed="'+(d==='edit')+'">Needs edit</button><button class="sm ghost" data-d="rejected" aria-pressed="'+(d==='rejected')+'">Reject</button> <span class="mut">Decision: '+d+'</span></div>'
+   +'<label for="note-'+esc(x.concept_id)+'">Teacher note</label><input type="text" id="note-'+esc(x.concept_id)+'" data-note="'+esc(x.concept_id)+'" value="'+esc(st.note[x.concept_id]||'')+'">'
+   +'<label for="dr-'+esc(x.concept_id)+'">Drafted activity (Hindi or home language)'+(isSample?' <b>SAMPLE, unreviewed</b>':'')+'</label><textarea id="dr-'+esc(x.concept_id)+'" data-draft="'+esc(x.concept_id)+'" lang="hi" style="font-family:inherit;font-size:16px">'+esc(dr)+'</textarea>'
+   +'<div class="row" data-rate="'+esc(x.concept_id)+'">'
+   +'<div><label>Correct?</label>'+selectHtml(['','1','0'],String(r.correct==null?'':r.correct),'correct','Correct')+'</div>'
+   +'<div><label>Faithful to the textbook?</label>'+selectHtml(['','1','0'],String(r.faithful==null?'':r.faithful),'faithful','Faithful')+'</div>'
+   +'<div><label>Language quality (2 good, 1 minor issues, 0 poor)</label>'+selectHtml(['','2','1','0'],String(r.lq==null?'':r.lq),'lq','Language quality')+'</div>'
+   +'<div><label>Right level for the class?</label>'+selectHtml(['','1','0'],String(r.grade==null?'':r.grade),'grade','Grade level')+'</div></div></div>';}).join('');
+ if(p.deferred.length)it+='<p class="mut">Deferred beyond the plan length: '+esc(p.deferred.map(function(d){return d.concept}).join('; '))+'</p>';
+ if(!p.bridge_plan.length)it+='<p class="ok"><b>No prerequisite gaps found in the evidence provided.</b></p>';
+ $('plan-items').innerHTML=it;}
+function langStats(){var k=0,n=0;Object.keys(st.rate).forEach(function(c){var r=st.rate[c];
+  if(r&&r.correct!=null&&r.faithful!=null&&r.lq!=null&&r.grade!=null&&r.correct!==''&&r.faithful!==''&&r.lq!==''&&r.grade!==''){n++;if(+r.correct===1&&+r.faithful===1&&+r.lq>=1&&+r.grade===1)k++;}});return{k:k,n:n};}
+function renderLang(){var s=langStats(),ci=wilson(s.k,s.n);
+ $('lang-summary').innerHTML=s.n?('Rated drafts: <b>'+s.n+'</b>. Usable: <b>'+s.k+'</b> ('+Math.round(100*s.k/s.n)+'%, 95% CI '+Math.round(100*ci[0])+'% to '+Math.round(100*ci[1])+'%). Label: <b>EXPLORATORY</b> (fewer than 30 items). Usable = correct, faithful, language quality at least 1, right level.')
+  :'No drafts rated yet. Rate each draft in the plan above. A draft is usable only if it is correct, faithful, natural enough and at the right level.';}
+function renderHandoff(){var p=st.plan,rawCode=$('learner-code').value.trim(),code=codeProblem(rawCode)?'[invalid code, not shown]':rawCode,synth=/^SYN/i.test(code),cnt={approved:0,edit:0,rejected:0,pending:0};
+ p.bridge_plan.forEach(function(x){cnt[decisionOf(x.concept_id)]++});
+ var h='<h2 style="color:#1b1f2a">Bridge plan: learner '+esc(code)+'</h2>';
+ if(synth)h+='<div style="background:#b3261e;color:#fff;padding:8px 12px;border-radius:6px;font-weight:700;margin:8px 0">SYNTHETIC LEARNER. Illustration only, not a real child.</div>';
+ h+='<div style="background:#f3f1ea;border:1px solid #d6d0bf;border-radius:8px;padding:9px 12px;margin:8px 0"><b>Decision support only. This plan does not decide the learner’s grade placement, promotion or eligibility.</b><br>Approval status: '+cnt.approved+' approved, '+cnt.edit+' need edit, '+cnt.rejected+' rejected, '+cnt.pending+' pending.'+(cnt.pending||cnt.edit?' <b>Not ready for use until the teacher decides every item.</b>':'')+'</div>';
+ h+='<h3>Can join the unit now</h3><ul>'+(p.can_join_now.length?p.can_join_now.map(function(r){return'<li>'+esc(r.concept)+'</li>'}).join(''):'<li>(none yet)</li>')+'</ul>';
+ h+='<h3>Not ready yet</h3><ul>'+(p.not_yet_ready.length?p.not_yet_ready.map(function(r){return'<li>'+esc(r.concept)+': needs '+esc(r.blocked_by.join(', '))+'</li>'}).join(''):'<li>(none)</li>')+'</ul>';
+ h+='<h3>Next days</h3><table><tr><th>Day</th><th>Concept and status</th><th>What to do</th><th>Decision</th></tr>';
+ p.bridge_plan.forEach(function(x){var dr=(x.concept_id in st.draft)?st.draft[x.concept_id]:(SAMPLE_DRAFTS[x.concept_id]||'');
+  h+='<tr><td>'+x.day+'</td><td><b>'+esc(x.concept)+'</b><br><span class="chip '+x.status+'">'+x.status+'</span></td><td>'+esc(x.action)+(dr?'<br><span lang="hi">'+esc(dr)+'</span>':'')+(st.note[x.concept_id]?'<br><i>Note: '+esc(st.note[x.concept_id])+'</i>':'')+'</td><td>'+decisionOf(x.concept_id)+'</td></tr>';});
+ if(!p.bridge_plan.length)h+='<tr><td colspan="4">No prerequisite gaps found in the evidence provided.</td></tr>';
+ h+='</table><h3>Evidence behind each status</h3><ul>'+Object.keys(p.statuses).map(function(c){var s=p.statuses[c];return'<li>'+esc(c)+': '+s.status+' (evidence '+(s.evidence.length?s.evidence.map(function(r){return'E'+r}).join(', '):'none')+')</li>'}).join('')+'</ul>';
+ h+='<div class="sig">Teacher approval: ______________________ &nbsp; Date: ____________</div>';
+ $('handoff').innerHTML=h;}
+function renderOut(){var code=$('learner-code').value.trim(),cp=codeProblem(code),map=null,bad=[];
+ $('code-msg').textContent=cp?('Learner code: '+cp+'. Export is disabled and the code is hidden in the handoff.'):'';
+ if(cp){$('map-json').textContent='';$('map-check').innerHTML='<span class="err">Learner code: '+esc(cp)+'. Export is disabled.</span>';}
+ else{map=exportMap(st.g,st.evBy,code,st.targets,st.plan.allStatuses);bad=validateMap(map);
+  $('map-json').textContent=JSON.stringify(map,null,2);$('map-check').innerHTML=bad.length?'<span class="err">Invalid: '+esc(bad.join('; '))+'</span>':'<span class="ok">Valid: anonymous, no personal-data keys, every status cites evidence, teacher approval required.</span>';}
+ st.map=(!cp&&!bad.length)?map:null;
+ var all=st.plan.allStatuses,k=0,n=0;Object.keys(st.plan.statuses).forEach(function(c){var s=all[c];if(s.status!==S.NA){n++;if(s.evidence.length)k++;}});
+ var cnt={approved:0,edit:0,rejected:0,pending:0};st.plan.bridge_plan.forEach(function(x){cnt[decisionOf(x.concept_id)]++});
+ var ls=langStats(),w=parseFloat($('min-with').value),wo=parseFloat($('min-without').value);
+ $('indicators').innerHTML='<ul style="margin:0;padding-left:20px"><li>Plan items: '+st.plan.bridge_plan.length+' (approved '+cnt.approved+', needs edit '+cnt.edit+', rejected '+cnt.rejected+', pending '+cnt.pending+')</li>'
+  +'<li>Statuses that cite evidence: '+k+' of '+n+'</li>'
+  +'<li>Language-check usable rate: '+(ls.n?ls.k+' of '+ls.n:'not rated yet')+'</li>'
+  +'<li>Teacher minutes saved (self-reported, this learner): '+((isFinite(w)&&isFinite(wo))?(wo-w):'enter both minutes')+'</li></ul>';}
+
+/* ---------- events ---------- */
+document.addEventListener('DOMContentLoaded',function(){
+ $('curr').value=CURR;$('bank').value=BANK;
+ if(!applySetup())return;loadPreset('SYN-01');
+ $('learner-sel').addEventListener('change',function(){loadPreset(this.value)});
+ $('guide-load').addEventListener('click',function(){$('learner-sel').value='SYN-01';loadPreset('SYN-01');$('ev-h').scrollIntoView({behavior:'smooth'})});
+ $('apply-setup').addEventListener('click',function(){if(applySetup())loadPreset($('learner-sel').value)});
+ ['targets','maxdays'].forEach(function(id){$(id).addEventListener('change',function(){if(applySetup())recompute()})});
+ $('learner-code').addEventListener('input',function(){if(st.g){renderHandoff();renderOut();}});
+ ['min-with','min-without'].forEach(function(id){$(id).addEventListener('input',renderOut)});
+ $('ev-table').addEventListener('change',function(ev){var tr=ev.target.closest('tr');if(!tr)return;var id=tr.dataset.c,e=st.ev[id];
+  if(ev.target.dataset.f==='covered')e.covered=ev.target.checked;else if(ev.target.dataset.f==='verified')e.verified=ev.target.checked;
+  else if(ev.target.dataset.k==='diag')e.diag=ev.target.value;else if(ev.target.dataset.k==='work')e.work=ev.target.value;recompute();});
+ $('plan-items').addEventListener('click',function(ev){var b=ev.target.closest('button[data-d]');if(!b)return;var it=b.closest('.item');st.dec[it.dataset.c]=b.dataset.d;renderPlan();renderLang();renderHandoff();renderOut();});
+ $('plan-items').addEventListener('input',function(ev){var t=ev.target;
+  if(t.dataset.note){st.note[t.dataset.note]=t.value;renderHandoff();}
+  else if(t.dataset.draft){st.draft[t.dataset.draft]=t.value;renderHandoff();}});
+ $('plan-items').addEventListener('change',function(ev){var t=ev.target,box=t.closest('[data-rate]');if(!box||!t.dataset.k)return;var c=box.dataset.rate;st.rate[c]=st.rate[c]||{};
+  st.rate[c][t.dataset.k]=t.value;renderLang();renderOut();});
+ $('print-btn').addEventListener('click',function(){try{window.print();}catch(e){$('out-msg').textContent='Printing is not available here. Use your browser menu to print or save as PDF.';}});
+ $('dl-map').addEventListener('click',function(){if(!st.map){$('out-msg').textContent='Fix the learner code first.';return;}
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st.map,null,2)],{type:'application/json'}));a.download='leap-evidence-map-'+st.map.learner_code+'.json';document.body.appendChild(a);a.click();a.remove();$('out-msg').textContent='Downloaded.';}
+  catch(e){$('out-msg').textContent='Download is not available here. Use Copy JSON instead.';}});
+ $('copy-map').addEventListener('click',function(){if(!st.map){$('out-msg').textContent='Fix the learner code first.';return;}
+  try{navigator.clipboard.writeText(JSON.stringify(st.map,null,2)).then(function(){$('out-msg').textContent='Copied.'},function(){$('out-msg').textContent='Copy blocked. Select the preview text instead.'});}
+  catch(e){$('out-msg').textContent='Copy is not available here. Select the preview text instead.';}});
+});
+})();
+</script>
+</body>
+</html>
